@@ -1,0 +1,32 @@
+services:
+  akd-dev-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: akd-dev
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Mount app directory for development (hot reload)
+      - ./app:/app/app
+      # Mount requirements for dependency updates
+      - ./requirements.txt:/app/requirements.txt
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - akd-dev-network
+
+networks:
+  akd-dev-network:
+    driver: bridge
